@@ -536,7 +536,6 @@ public class AgentDeploymentController extends EnergyAgentProjectExportControlle
 		preferencesTreeMap.put(BundleProperties.DEF_OWN_MTP_PORT, "" + this.getDeploymentSettings().getMtpPort());
 		preferencesTreeMap.put(BundleProperties.DEF_OWN_MTP_PROTOCOL, this.getDeploymentSettings().getCentralAgentSpecifier().getMtpType());
 		preferencesTreeMap.put(BundleProperties.DEF_OWN_MTP_CREATION, MTP_Creation.ConfiguredByJADE.name());
-		preferencesTreeMap.put(BundleProperties.DEF_LOGGING_ENABLED, "true");
 	
 		// --- Values that can be taken from the running application ------------------
 		IEclipsePreferences prefs = Application.getGlobalInfo().getBundleProperties().getEclipsePreferences();
