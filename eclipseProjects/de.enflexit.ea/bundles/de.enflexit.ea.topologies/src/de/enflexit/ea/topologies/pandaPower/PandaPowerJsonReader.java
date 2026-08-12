@@ -1,5 +1,6 @@
 package de.enflexit.ea.topologies.pandaPower;
 
+import java.awt.geom.Point2D;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -155,6 +156,10 @@ public class PandaPowerJsonReader {
 					String prevPropertyName = this.currPropertyName;
 					this.currPropertyName = key;
 					JsonElement currPropertyValue = jsonObject.get(this.currPropertyName);
+					
+					if (this.isDebug==true) {
+						System.out.println("Process property '" + this.currPropertyName + "' ...");
+					}
 					
 					if (currPropertyValue.isJsonPrimitive()) {
 						// --- For primitives -----------------------
@@ -330,10 +335,14 @@ public class PandaPowerJsonReader {
 		}
 		
 		for (String key : objectDType.keySet()) {
-			String value = objectDType.get(key).getAsString();
+			String value = objectDType.get(key).getAsString().toLowerCase();
 			switch (value) {
 			case "object":
-				colClasses.add(String.class);
+				if (key.equals("coords")==true) {
+					colClasses.add(Point2D.class);
+				} else {
+					colClasses.add(String.class);
+				}
 				break;
 			case "bool":
 				colClasses.add(Boolean.class);
@@ -404,25 +413,64 @@ public class PandaPowerJsonReader {
 			JsonElement jsCellValue = rowData.get(i);
 			Object cellValue = null;
 
-			if (jsCellValue.isJsonNull()==false) {
-				Class<?> colClass = columnClasses.get(i + indexShift);
-				if (colClass == String.class) {
-					cellValue = jsCellValue.getAsString();
-				} else if (colClass == Boolean.class) {
-					cellValue = jsCellValue.getAsBoolean();
-				} else if (colClass == Integer.class) {
-					cellValue = jsCellValue.getAsInt();
-				} else if (colClass == Long.class) {
-					cellValue = jsCellValue.getAsLong();
-				} else if (colClass == Double.class) {
-					cellValue = NumberHelper.round(jsCellValue.getAsDouble(), 6);
+			try {
+				if (jsCellValue.isJsonNull()==false) {
+					Class<?> colClass = columnClasses.get(i + indexShift);
+					if (colClass == String.class) {
+						cellValue = jsCellValue.getAsString();
+					} else if (colClass == Boolean.class) {
+						cellValue = jsCellValue.getAsBoolean();
+					} else if (colClass == Integer.class) {
+						cellValue = jsCellValue.getAsInt();
+					} else if (colClass == Long.class) {
+						cellValue = jsCellValue.getAsLong();
+					} else if (colClass == Double.class) {
+						cellValue = NumberHelper.round(jsCellValue.getAsDouble(), 6);
+					} else if (colClass == Point2D.class) {
+						cellValue = this.getPoint2DAsString(jsCellValue);
+					} else {
+						System.err.println("Could not parse value of class '" + colClass.getName() + "'");
+					}
 				}
+				
+			} catch (Exception ex) {
+				ex.printStackTrace();
 			}
 			
 			tbRow.add(cellValue);
 		}
 		return tbRow;
 	}
+	
+	/**
+	 * Returns the point 2 D as string.
+	 *
+	 * @param jsElement the JsonElement
+	 * @return the point 2 D as string
+	 */
+	private String getPoint2DAsString(JsonElement jsElement) {
+		
+		JsonObject jsObject = (JsonObject) jsElement; 
+		
+		String type = null;
+		Double longitude = null;
+		Double latitude = null;
+
+		if (jsObject.has("type")==true && jsObject.has("coordinates")==true) {
+			
+			type = jsObject.get("type").getAsString();
+			JsonArray coordinates = jsObject.getAsJsonArray("coordinates");
+			longitude = coordinates.get(0).getAsDouble();
+			latitude = coordinates.get(1).getAsDouble();
+		}
+		
+		String coordString = null;
+		if (type!=null && longitude!=null && latitude!=null) {
+			coordString = "" + longitude + "," + latitude + "";
+		}
+		return coordString;
+	}
+	
 	
 	/**
 	 * Gets the table model for standard type.

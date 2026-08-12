@@ -772,8 +772,8 @@ public class PandaPowerTopologyImporter extends AbstractNetworkModelCsvImporter 
 				// --- Try getting info from table 'bus_geodata' ------------------------
 				HashMap<String, Object> busGeodataRowHashMap = this.getDataRowHashMap(PandaPowerFileStore.PANDA_BusGeodata, PandaPowerNamingMap.getColumnName(ColumnName.BusGeoData_Index), busIndex.toString());
 				if (busGeodataRowHashMap!=null) {
-					coordX_Lati = BundleHelper.parseDouble(busGeodataRowHashMap.get(PandaPowerNamingMap.getColumnName(ColumnName.BusGeoData_x)).toString());
-					coordY_Long = BundleHelper.parseDouble(busGeodataRowHashMap.get(PandaPowerNamingMap.getColumnName(ColumnName.BusGeoData_y)).toString());
+					coordX_Lati = BundleHelper.parseDouble(busGeodataRowHashMap.get(PandaPowerNamingMap.getColumnName(ColumnName.BusGeoData_y)).toString());
+					coordY_Long = BundleHelper.parseDouble(busGeodataRowHashMap.get(PandaPowerNamingMap.getColumnName(ColumnName.BusGeoData_x)).toString());
 				} else {
 					if (this.isDoAutoLayout==false) {
 						System.err.println("[" + this.getClass().getSimpleName() + "] No coordinates are provided for bus elements, try auto layout!");
@@ -1038,9 +1038,9 @@ public class PandaPowerTopologyImporter extends AbstractNetworkModelCsvImporter 
 			Double shift_degree = (Double) transformerRowHashMap.get(PandaPowerNamingMap.getColumnName(ColumnName.Trafo_shift_degree));
 			
 			String tapSite = (String) transformerRowHashMap.get(PandaPowerNamingMap.getColumnName(ColumnName.Trafo_tap_side));
-			Integer tap_neutral = (Integer) transformerRowHashMap.get(PandaPowerNamingMap.getColumnName(ColumnName.Trafo_tap_neutral));
-			Integer tap_min = (Integer) transformerRowHashMap.get(PandaPowerNamingMap.getColumnName(ColumnName.Trafo_tap_min));
-			Integer tap_max = (Integer) transformerRowHashMap.get(PandaPowerNamingMap.getColumnName(ColumnName.Trafo_tap_max));
+			Integer tap_neutral = BundleHelper.parseInteger(transformerRowHashMap.get(PandaPowerNamingMap.getColumnName(ColumnName.Trafo_tap_neutral)));
+			Integer tap_min = BundleHelper.parseInteger(transformerRowHashMap.get(PandaPowerNamingMap.getColumnName(ColumnName.Trafo_tap_min)));
+			Integer tap_max = BundleHelper.parseInteger(transformerRowHashMap.get(PandaPowerNamingMap.getColumnName(ColumnName.Trafo_tap_max)));
 			Integer tap_pos = BundleHelper.parseInteger(transformerRowHashMap.get(PandaPowerNamingMap.getColumnName(ColumnName.Trafo_tap_pos)));
 			
 			Double tap_step_percent = (Double) transformerRowHashMap.get(PandaPowerNamingMap.getColumnName(ColumnName.Trafo_tap_step_percent));
@@ -1307,8 +1307,12 @@ public class PandaPowerTopologyImporter extends AbstractNetworkModelCsvImporter 
 		
 		// --- Set positions to position tree map -------------------
 		graphNode.getPositionTreeMap().put(this.getLayoutIdDefault(), coordDefaultLayout);
-		if (coordWGS84!=null) graphNode.getPositionTreeMap().put(this.getLayoutIdGeoCoordinateWGS84(), coordWGS84);
-		if (coordUTM!=null)   graphNode.getPositionTreeMap().put(this.getLayoutIdGeoCoordinateUTM(), coordUTM);
+		
+		String layoutID = this.getLayoutIdGeoCoordinateWGS84();
+		if (coordWGS84!=null && layoutID!=null)	graphNode.getPositionTreeMap().put(layoutID, coordWGS84);
+		
+		layoutID = this.getLayoutIdGeoCoordinateUTM();
+		if (coordUTM!=null && layoutID!=null)   graphNode.getPositionTreeMap().put(layoutID, coordUTM);
 		
 	}
 	
