@@ -367,7 +367,7 @@ public class PandaPowerTopologyImporter extends AbstractNetworkModelCsvImporter 
 			Double rOhmKm = (Double) row.get(ci_r_ohm_per_Km);
 			Double xOhmKm = (Double) row.get(ci_x_ohm_per_km);
 			Double cNfKm = (Double) row.get(ci_c_nf_per_km);
-			Double maxI = (Double) row.get(ci_MaxI);
+			Double maxI_kA = (Double) row.get(ci_MaxI);
 			
 			Float lengthInKilometer = lineLength!=null ? lineLength.floatValue() : null;
 			Float lengthInMeter = null;
@@ -398,8 +398,8 @@ public class PandaPowerTopologyImporter extends AbstractNetworkModelCsvImporter 
 			Float lineCapacitance = 0f;
 					
 			HashMap<String, Object> stdLineRowHashMap = this.getDataRowHashMap(PandaPowerFileStore.PANDA_StdLineType, PandaPowerNamingMap.getColumnName(ColumnName.StdLineType_ID), lineStdTypeID);
-			if (maxI!=null) {
-				maxCurrent = maxI.floatValue();
+			if (maxI_kA!=null) {
+				maxCurrent = maxI_kA.floatValue() * 1000;
 			} else {
 				if (stdLineRowHashMap!=null) {
 					maxCurrent = BundleHelper.parseFloat(stdLineRowHashMap.get(PandaPowerNamingMap.getColumnName(ColumnName.StdLineType_max_i_ka)));
