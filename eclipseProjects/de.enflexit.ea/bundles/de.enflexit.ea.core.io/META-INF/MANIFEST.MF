@@ -1,0 +1,24 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Energy Agent IO - Manager
+Bundle-Vendor: EnFlex.IT
+Bundle-SymbolicName: de.enflexit.ea.core.io;singleton:=true
+Automatic-Module-Name: de.enflexit.ea.core.io
+Bundle-Version: 1.0.0.qualifier
+Bundle-ActivationPolicy: lazy
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Require-Bundle: de.enflexit.common,
+ de.enflexit.jade,
+ de.enflexit.ea.core,
+ de.enflexit.eom.core
+Import-Package: de.enflexit.awb.baseUI.mainWindow,
+ de.enflexit.awb.core,
+ de.enflexit.awb.core.classLoadService,
+ de.enflexit.awb.core.project,
+ de.enflexit.awb.core.project.plugins,
+ de.enflexit.awb.core.ui,
+ de.enflexit.awb.simulation.balancing,
+ de.enflexit.awb.simulation.environment.time,
+ org.slf4j
+Service-Component: OSGI-INF/awbClassLoadService.xml
+Export-Package: de.enflexit.ea.core.io.api
